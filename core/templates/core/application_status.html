@@ -1,0 +1,129 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="status-container">
+    <div class="status-card reveal">
+        {% if status == 'rejected' %}
+        <div class="status-icon">❌</div>
+        <h2>Application Not Approved</h2>
+        <p>We appreciate your interest in joining HomeFlavours.</p>
+        <div class="rejection-box">
+            <p><strong>Reason:</strong> {{ note }}</p>
+        </div>
+        <p class="status-note">You can refine your profile and apply again in the future.</p>
+        {% else %}
+        <div class="status-icon">⏳</div>
+        <h2>Application Under Review</h2>
+        <p>Thank you for applying to become a chef at HomeFlavours!</p>
+
+        <div class="process-steps">
+            <div class="step completed">
+                <div class="step-dot"></div>
+                <div class="step-text">Application Submitted</div>
+            </div>
+            <div class="step active">
+                <div class="step-dot"></div>
+                <div class="step-text">Admin Review in Progress</div>
+            </div>
+            <div class="step pending">
+                <div class="step-dot"></div>
+                <div class="step-text">Dashboard Access</div>
+            </div>
+        </div>
+
+        <p class="status-note">Our team is currently verifying your kitchen and professional details. You will receive
+            an update once your profile is reviewed.</p>
+        {% endif %}
+
+        <a href="{% url 'index' %}" class="btn btn-outline">Back to Home</a>
+    </div>
+</div>
+
+<style>
+    .status-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 120px 20px 60px;
+        background: #f9f9f9;
+    }
+
+    .status-card {
+        background: white;
+        padding: 50px;
+        border-radius: 24px;
+        box-shadow: var(--soft-shadow);
+        max-width: 550px;
+        text-align: center;
+    }
+
+    .status-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+    }
+
+    .status-card h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.2rem;
+        margin-bottom: 15px;
+        color: var(--text);
+    }
+
+    .process-steps {
+        margin: 40px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        text-align: left;
+        max-width: 300px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .step {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        position: relative;
+    }
+
+    .step-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #ddd;
+    }
+
+    .step.completed .step-dot {
+        background: #48bb78;
+    }
+
+    .step.active .step-dot {
+        background: var(--primary);
+        box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.2);
+    }
+
+    .step.completed .step-text {
+        color: #48bb78;
+        font-weight: 600;
+    }
+
+    .step.active .step-text {
+        color: var(--text);
+        font-weight: 600;
+    }
+
+    .step-text {
+        color: #888;
+        font-size: 0.95rem;
+    }
+
+    .status-note {
+        margin-bottom: 30px;
+        color: #666;
+        line-height: 1.6;
+    }
+</style>
+{% endblock %}

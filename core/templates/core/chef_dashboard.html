@@ -1,0 +1,486 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="chef-dashboard-container">
+    <div class="dashboard-sidebar">
+        <div class="chef-profile-card">
+            <div class="chef-avatar">
+                {% if chef.photo %}
+                <img src="{{ chef.get_photo_url }}" alt="{{ chef.name }}"
+                    onerror='this.onerror=null; this.src="{% static "core/img/chef-placeholder.svg" %}";'>
+                {% else %}
+                <div class="avatar-placeholder">👨‍🍳</div>
+                {% endif %}
+            </div>
+            <h3>{{ chef.name }}</h3>
+            <p class="chef-tagline">{{ chef.speciality }}</p>
+            <div class="chef-rating">
+                <span class="star">★</span> {{ chef.rating }}
+            </div>
+        </div>
+
+        <nav class="dashboard-nav">
+            <a href="#" class="nav-item active">
+                <span class="icon">📊</span> My Dashboard
+            </a>
+            <a href="{% url 'upload_dish' %}" class="nav-item">
+                <span class="icon">➕</span> Add New Dish
+            </a>
+            <a href="#" class="nav-item">
+                <span class="icon">📦</span> Orders List
+            </a>
+        </nav>
+    </div>
+
+    <div class="dashboard-main">
+        {% if show_welcome %}
+        <div class="welcome-banner reveal">
+            <div class="welcome-content">
+                <span class="confetti">🎉</span>
+                <div>
+                    <h2>Congratulations, {{ chef.name }}!</h2>
+                    <p>Your profile has been reviewed and accepted. You're officially a part of the HomeFlavours family!
+                    </p>
+                </div>
+            </div>
+            <button class="close-banner" onclick="this.parentElement.style.display='none'">×</button>
+        </div>
+        {% endif %}
+
+        <header class="dashboard-header">
+            <div>
+                <h1>Welcome Back, {{ chef.name }}!</h1>
+                <p>Manage your signature dishes and track your performance.</p>
+            </div>
+            <a href="{% url 'upload_dish' %}" class="btn btn-primary">Add New Dish</a>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ dishes.count }}</div>
+                <div class="stat-label">Active Dishes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ active_orders.count }}</div>
+                <div class="stat-label">Active Orders</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">₹{{ total_earnings|default:"0.00" }}</div>
+                <div class="stat-label">Total Earnings</div>
+            </div>
+        </div>
+
+        <section class="orders-section"
+            style="background: white; border-radius: 20px; padding: 30px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03); margin-top: 30px;">
+            <div class="section-header" style="margin-bottom: 25px;">
+                <h2 style="font-family: 'Playfair Display', serif; font-size: 1.8rem;">🚚 Active Orders</h2>
+            </div>
+
+            {% if active_orders %}
+            <div class="orders-list">
+                {% for item in active_orders %}
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: {% if not forloop.last %}1px solid #eee{% else %}none{% endif %};">
+                    <div>
+                        <h4 style="margin-bottom: 5px; color: var(--text);">{{ item.quantity }}x {{ item.dish.name }}
+                        </h4>
+                        <p style="color: #666; font-size: 0.9rem; margin-bottom: 5px;">Customer: {{
+                            item.order.user.username }}</p>
+                        <p style="color: #888; font-size: 0.85rem;">Deliver To: {{ item.order.delivery_address }}</p>
+                    </div>
+                    <div>
+                        {% if item.status == 'Pending' %}
+                        <form action="{% url 'mark_delivered' item.id %}" method="POST" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary"
+                                style="padding: 8px 15px; font-size: 0.9rem;">Mark Delivered</button>
+                        </form>
+                        {% else %}
+                        <span
+                            style="background: #d4edda; color: #155724; padding: 8px 15px; border-radius: 30px; font-size: 0.85rem; font-weight: 600;">✅
+                            Delivered</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div
+                style="background: #fdfdfd; padding: 30px; border-radius: 12px; text-align: center; border: 1px dashed #eee;">
+                <p style="color: #666; margin: 0;">No active orders right now. Keep cooking!</p>
+            </div>
+            {% endif %}
+        </section>
+
+        <section class="dishes-section" style="margin-top: 30px;">
+            <div class="section-header">
+                <h2 style="font-family: 'Playfair Display', serif; font-size: 1.8rem;">Your Signature Dishes</h2>
+            </div>
+
+            {% if dishes %}
+            <div class="dishes-table-container">
+                <table class="dishes-table">
+                    <thead>
+                        <tr>
+                            <th>Dish</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dish in dishes %}
+                        <tr>
+                            <td>
+                                <div class="dish-info">
+                                    {% if dish.image %}
+                                    <img src="{{ dish.get_image_url }}" alt="{{ dish.name }}"
+                                        onerror='this.onerror=null; this.src="{% static "core/img/dish-placeholder.svg" %}";'>
+                                    {% endif %}
+                                    <strong>{{ dish.name }}</strong>
+                                </div>
+                            </td>
+                            <td>{{ dish.category }}</td>
+                            <td>₹{{ dish.price }}</td>
+                            <td>
+                                {% if dish.remaining > 0 %}
+                                <span class="badge badge-success">Available</span>
+                                {% else %}
+                                <span class="badge badge-danger">Sold Out</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="icon-btn" title="Edit">✏️</button>
+                                    <button class="icon-btn" title="Delete">🗑️</button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">🍲</div>
+                <h3>No dishes uploaded yet</h3>
+                <p>Start your journey by adding your first signature dish!</p>
+                <a href="{% url 'upload_dish' %}" class="btn btn-primary">Upload Now</a>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+
+<style>
+    .chef-dashboard-container {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        min-height: 100vh;
+        background: #f8f9fa;
+        padding-top: 80px;
+    }
+
+    /* Sidebar */
+    .dashboard-sidebar {
+        background: white;
+        border-right: 1px solid #eee;
+        padding: 40px 20px;
+    }
+
+    .chef-profile-card {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .chef-avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        margin: 0 auto 15px;
+        overflow: hidden;
+        border: 3px solid var(--primary);
+        background: #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .chef-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .avatar-placeholder {
+        font-size: 3rem;
+    }
+
+    .chef-profile-card h3 {
+        margin: 0;
+        font-family: 'Playfair Display', serif;
+        font-size: 1.2rem;
+    }
+
+    .chef-tagline {
+        font-size: 0.85rem;
+        color: #888;
+        margin: 5px 0;
+    }
+
+    .chef-rating {
+        font-weight: bold;
+        color: var(--primary);
+    }
+
+    .dashboard-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 15px;
+        border-radius: 10px;
+        text-decoration: none;
+        color: #666;
+        transition: all 0.3s;
+        font-weight: 500;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+        background: rgba(255, 107, 107, 0.1);
+        color: var(--primary);
+    }
+
+    /* Main Area */
+    .dashboard-main {
+        padding: 40px;
+    }
+
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 40px;
+    }
+
+    .dashboard-header h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.2rem;
+        margin: 0 0 5px;
+    }
+
+    .dashboard-header p {
+        color: #888;
+        margin: 0;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+        margin-bottom: 50px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+        text-align: center;
+    }
+
+    .stat-value {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 5px;
+    }
+
+    .stat-label {
+        color: #888;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+    }
+
+    /* Dishes Table */
+    .dishes-section {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+    }
+
+    .section-header {
+        margin-bottom: 25px;
+    }
+
+    .dishes-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .dishes-table th {
+        text-align: left;
+        padding: 15px;
+        border-bottom: 2px solid #f8f9fa;
+        color: #888;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .dishes-table td {
+        padding: 15px;
+        border-bottom: 1px solid #f8f9fa;
+        vertical-align: middle;
+    }
+
+    .dish-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .dish-info img {
+        width: 45px;
+        height: 45px;
+        border-radius: 8px;
+        object-fit: cover;
+    }
+
+    .badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .badge-success {
+        background: #e6fffa;
+        color: #38b2ac;
+    }
+
+    .badge-danger {
+        background: #fff5f5;
+        color: #f56565;
+    }
+
+    .action-btns {
+        display: flex;
+        gap: 10px;
+    }
+
+    .icon-btn {
+        background: none;
+        border: none;
+        font-size: 1.1rem;
+        cursor: pointer;
+        padding: 5px;
+        transition: transform 0.2s;
+    }
+
+    .icon-btn:hover {
+        transform: scale(1.2);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 0;
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+    }
+
+    .welcome-banner {
+        background: linear-gradient(135deg, #FF6B6B 0%, #FF8E8E 100%);
+        color: white;
+        padding: 25px 30px;
+        border-radius: 20px;
+        margin-bottom: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 10px 25px rgba(255, 107, 107, 0.3);
+        position: relative;
+    }
+
+    .welcome-content {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .confetti {
+        font-size: 2.5rem;
+    }
+
+    .welcome-banner h2 {
+        margin: 0 0 5px;
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .welcome-banner p {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 0.95rem;
+    }
+
+    .close-banner {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: white;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.3s;
+    }
+
+    .close-banner:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    @media (max-width: 1024px) {
+        .chef-dashboard-container {
+            grid-template-columns: 1fr;
+        }
+
+        .dashboard-sidebar {
+            display: none;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .rejection-box {
+        background: #fff5f5;
+        border-left: 4px solid #f56565;
+        padding: 20px;
+        margin: 30px 0;
+        text-align: left;
+        border-radius: 8px;
+    }
+
+    .rejection-box p {
+        margin: 0;
+        color: #c53030;
+    }
+</style>
+{% endblock %}

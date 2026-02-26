@@ -1,0 +1,155 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<main class="container" style="padding-top: 120px; padding-bottom: 60px;">
+    <div class="premium-grid-header"
+        style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; flex-wrap: wrap; gap: 20px;">
+        <div>
+            <h1
+                style="font-size: 2.5rem; color: var(--text); margin-bottom: 8px; font-family: 'Playfair Display', serif;">
+                Premium Signature Dishes</h1>
+            <p style="color: #666;">Explore exclusive meals crafted by our top-rated home chefs.</p>
+        </div>
+        <div class="sort-selector">
+            <form method="GET" id="sort-form">
+                {% for key, value in request.GET.items %}
+                {% if key != 'sort' %}
+                <input type="hidden" name="{{ key }}" value="{{ value }}">
+                {% endif %}
+                {% endfor %}
+                <select name="sort" onchange="this.form.submit()"
+                    style="padding: 12px 20px; border-radius: 30px; border: 1px solid #ddd; background: #fff;">
+                    <option value="">Sort By</option>
+                    <option value="price_asc" {% if request.GET.sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                    <option value="price_desc" {% if request.GET.sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                    <option value="rating_desc" {% if request.GET.sort == 'rating_desc' %}selected{% endif %}>Highest Rated</option>
+                </select>
+            </form>
+        </div>
+    </div>
+
+    <div class="premium-layout" style="display: grid; grid-template-columns: 280px 1fr; gap: 40px;">
+        <aside class="filter-sidebar">
+            <div
+                style="background: #fff; padding: 30px; border-radius: 24px; box-shadow: var(--soft-shadow); position: sticky; top: 100px;">
+                <h3 style="margin-bottom: 25px; font-size: 1.2rem;">Filters</h3>
+                <form method="GET">
+                    <div class="filter-group" style="margin-bottom: 20px;">
+                        <label
+                            style="display: block; margin-bottom: 8px; color: #888; font-size: 0.85rem; text-transform: uppercase;">Chef</label>
+                        <select name="chef" onchange="this.form.submit()"
+                            style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #eee;">
+                            <option value="">All Chefs</option>
+                            {% for chef in chefs %}
+                            <option value="{{ chef.id }}" {% if request.GET.chef == chef.id|stringformat:"i" %}selected{% endif %}>{{ chef.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-group" style="margin-bottom: 20px;">
+                        <label
+                            style="display: block; margin-bottom: 8px; color: #888; font-size: 0.85rem; text-transform: uppercase;">Speciality</label>
+                        <select name="speciality" onchange="this.form.submit()"
+                            style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #eee;">
+                            <option value="">All Specialities</option>
+                            {% for spec in specialities %}
+                            <option value="{{ spec }}" {% if request.GET.speciality == spec %}selected{% endif %}>{{ spec }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-group" style="margin-bottom: 25px;">
+                        <label
+                            style="display: block; margin-bottom: 8px; color: #888; font-size: 0.85rem; text-transform: uppercase;">Category</label>
+                        <select name="category" onchange="this.form.submit()"
+                            style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #eee;">
+                            <option value="">All Categories</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat }}" {% if request.GET.category == cat %}selected{% endif %}>{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <a href="{% url 'premium_dishes' %}"
+                        style="color: var(--primary); text-decoration: none; font-size: 0.9rem; font-weight: 600;">Clear
+                        All Filters</a>
+                </form>
+            </div>
+        </aside>
+
+        <div class="dish-grid"
+            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px;">
+            {% for dish in dishes %}
+            <div class="premium-card"
+                style="background: #fff; border-radius: 20px; overflow: hidden; box-shadow: var(--soft-shadow); border: 1px solid #eee;">
+                <div style="position: relative; height: 230px; overflow: hidden;">
+                    <span class="premium-badge"
+                        style="position: absolute; top: 15px; right: 15px; background: var(--primary); color: #fff; padding: 5px 15px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; z-index: 2;">Premium</span>
+                    {% if dish.image %}
+                    <img src="{{ dish.get_image_url }}" alt="{{ dish.name }}"
+                        style="width: 100%; height: 100%; object-fit: cover;"
+                        onerror='this.onerror=null; this.src="{% static "core/img/dish-placeholder.svg" %}";'>
+                    {% else %}
+                    <img src="{% static 'core/img/dish-placeholder.svg' %}" alt="{{ dish.name }}"
+                        style="width: 100%; height: 100%; object-fit: cover;">
+                    {% endif %}
+                </div>
+                <div style="padding: 25px; position: relative;">
+                    <div
+                        style="position: absolute; top: -30px; left: 25px; width: 60px; height: 60px; border-radius: 50%; overflow: hidden; border: 3px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+                        {% if dish.chef.photo %}
+                        <img src="{{ dish.chef.get_photo_url }}" alt="{{ dish.chef.name }}"
+                            style="width: 100%; height: 100%; object-fit: cover;"
+                            onerror='this.onerror=null; this.src="{% static "core/img/chef-placeholder.svg" %}";'>
+                        {% else %}
+                        <img src="{% static 'core/img/chef-placeholder.svg' %}" alt="{{ dish.chef.name }}"
+                            style="width: 100%; height: 100%; object-fit: cover;">
+                        {% endif %}
+                    </div>
+
+                    <div style="margin-top: 15px;">
+                        <span style="color: var(--primary); font-size: 0.8rem; font-weight: 600;">Signature by {{ dish.chef.name }}</span>
+                        <h3 style="margin: 10px 0; font-family: 'Playfair Display', serif;">{{ dish.name }}</h3>
+                        <p
+                            style="color: #666; font-size: 0.9rem; line-height: 1.6; height: 4.8em; overflow: hidden; margin-bottom: 20px;">
+                            {{ dish.description }}</p>
+
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; padding-top: 15px; border-top: 1px solid #eee;">
+                            <span style="font-size: 1.2rem; font-weight: bold; color: var(--text);">₹{{ dish.price }}</span>
+                            <span style="color: #ff9900; font-weight: bold;">★ {{ dish.rating }}</span>
+                        </div>
+
+                        <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px;">
+                            {% if dish.is_sold_out or dish.remaining <= 0 %} <div
+                                style="background: #f5f5f5; border-radius: 12px; padding: 11px; text-align: center; color: #999; font-weight: 600;">
+                                🚫 Sold Out</div>
+                        {% else %}
+                        <p style="font-size: 0.8rem; color: #e67e22; margin: 0;">🍽️ {{ dish.remaining }} plate{{ dish.remaining|pluralize }} left</p>
+                        <form method="POST" action="{% url 'add_to_cart' dish.id %}" style="display: flex; gap: 8px;">
+                            {% csrf_token %}
+                            <input type="number" name="quantity" value="1" min="1" max="{{ dish.remaining }}"
+                                style="width: 65px; padding: 8px; border: 1px solid #ddd; border-radius: 10px; text-align: center; font-size: 0.9rem;">
+                            <button type="submit" class="btn btn-primary" style="flex: 1; border-radius: 12px;">Add to
+                                Cart</button>
+                        </form>
+                        {% endif %}
+                        <a href="{% url 'toggle_like' dish.id %}" class="btn btn-outline"
+                            style="border-radius: 12px; display: flex; align-items: center; justify-content: center; padding: 10px; gap: 6px;">
+                            <span style="font-size: 1.1rem;">{% if dish in user.profile.liked_dishes.all %}❤️{% else %}🤍{% endif %}</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div style="grid-column: 1/-1; text-align: center; padding: 100px 0;">
+            <p style="color: #666;">No dishes found matching your filters.</p>
+            <a href="{% url 'premium_dishes' %}" style="margin-top: 15px; display: inline-block;">Clear All</a>
+        </div>
+        {% endfor %}
+    </div>
+    </div>
+</main>
+{% endblock %}

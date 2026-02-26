@@ -1,0 +1,195 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<header class="hero">
+    <div class="hero-bg"></div>
+    <div class="container hero-content reveal">
+        <h1>Homemade Food, Cooked with Heart.</h1>
+        <p>Discover passionate home chefs and reserve tomorrow’s meals before they sell out.</p>
+        <div class="hero-btns">
+            <a href="#chefs" class="btn btn-primary">Explore Chefs</a>
+            <a href="{% url 'join' %}" class="btn btn-outline">Become a Chef</a>
+        </div>
+    </div>
+</header>
+
+<section id="chefs" class="chefs">
+    <div class="container">
+        <h2 class="section-title reveal">Meet Our Featured Chefs</h2>
+        <div class="chef-grid" id="chef-grid">
+            {% for chef in featured_chefs %}
+            <div class="chef-card reveal">
+                <div class="chef-img">
+                    {% if chef.photo %}
+                    <img src="{{ chef.get_photo_url }}" alt="{{ chef.name }}"
+                        onerror='this.onerror=null; this.src="{% static "core/img/chef-placeholder.svg" %}";'>
+                    {% else %}
+                    <img src="{% static 'core/img/chef-placeholder.svg' %}" alt="{{ chef.name }}">
+                    {% endif %}
+                </div>
+                <div class="chef-info">
+                    <div class="chef-meta">
+                        <span>{{ chef.cuisine }}</span>
+                        <span>{{ chef.location }}</span>
+                    </div>
+                    <h3>{{ chef.name }}</h3>
+                    <p class="story-preview">{{ chef.story }}</p>
+                    <a href="{% url 'chef_detail' chef.id %}" class="btn btn-outline"
+                        style="width: 100%; text-align: center;">View Profile</a>
+                </div>
+            </div>
+            {% empty %}
+            <p>No featured chefs available currently.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Premium Dishes Section -->
+<section id="premium-dishes" class="premium-section">
+    <div class="container">
+        <h2 class="section-title reveal">🔥 Chef’s Signature Premium Dishes</h2>
+        <div class="dish-grid">
+            {% for dish in premium_dishes %}
+            <div class="premium-card reveal">
+                <span class="premium-badge">Premium</span>
+                <div class="premium-img">
+                    {% if dish.image %}
+                    <img src="{{ dish.get_image_url }}" alt="{{ dish.name }}"
+                        onerror='this.onerror=null; this.src="{% static "core/img/dish-placeholder.svg" %}";'>
+                    {% else %}
+                    <img src="{% static 'core/img/dish-placeholder.svg' %}" alt="{{ dish.name }}">
+                    {% endif %}
+                </div>
+                <div class="chef-avatar-wrapper">
+                    {% if dish.chef.photo %}
+                    <img src="{{ dish.chef.get_photo_url }}" alt="{{ dish.chef.name }}" class="chef-overlap-photo"
+                        onerror='this.onerror=null; this.src="{% static "core/img/chef-placeholder.svg" %}";'>
+                    {% else %}
+                    <img src="{% static 'core/img/chef-placeholder.svg' %}" alt="{{ dish.chef.name }}"
+                        class="chef-overlap-photo">
+                    {% endif %}
+                </div>
+                <div class="premium-info">
+                    <a href="{% url 'chef_detail' dish.chef.id %}" class="chef-signature-label"
+                        style="color: var(--primary); text-decoration: none; display: block; margin-bottom: 5px;">
+                        Signature by <span style="text-decoration: underline;">{{ dish.chef.name }}</span>
+                    </a>
+                    <h3 style="color: var(--text);">{{ dish.name }}</h3>
+                    <div class="dish-speciality" style="background: #f0f0f0; color: #333; margin-top: 8px;">
+                        {{ dish.dietary_preference }} | 🌶️ {{ dish.spice_level|default:"Medium" }}
+                    </div>
+                    <p class="premium-desc">{{ dish.description }}</p>
+
+                    <div
+                        style="display: flex; justify-content: space-between; font-size: 0.85rem; color: #777; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px dashed #eee;">
+                        <span>🕒 {{ dish.preparation_time|default:"30 mins" }}</span>
+                        <span>🍽️ {{ dish.portion_size|default:"Serves 1" }}</span>
+                    </div>
+
+                    <div class="premium-meta">
+                        <span class="premium-price">${{ dish.price }}</span>
+                        <span class="premium-rating">★ {{ dish.rating }}</span>
+                    </div>
+                    <div class="interaction-btns"
+                        style="margin-top: 20px; display: flex; gap: 10px; align-items: flex-end;">
+                        {% if dish.is_sold_out or dish.remaining <= 0 %} <div
+                            style="flex: 1; background: #f5f5f5; border-radius: 12px; padding: 11px; text-align: center; color: #999; font-weight: 600;">
+                            🚫 Sold Out</div>
+                    {% else %}
+                    <form method="POST" action="{% url 'add_to_cart' dish.id %}"
+                        style="flex: 1; display: flex; gap: 8px;">
+                        {% csrf_token %}
+                        <input type="number" name="quantity" value="1" min="1" max="{{ dish.remaining }}"
+                            style="width: 60px; padding: 8px; border: 1px solid #ddd; border-radius: 10px; text-align: center; font-size: 0.9rem;">
+                        <button type="submit" class="btn btn-primary"
+                            style="flex: 1; font-size: 0.9rem; padding: 10px;">Add to Cart</button>
+                    </form>
+                    {% endif %}
+                    <a href="{% url 'toggle_like' dish.id %}" class="btn btn-outline like-btn"
+                        style="padding: 10px; width: 45px; display: flex; align-items: center; justify-content: center;">
+                        <span class="heart-icon">
+                            {% if dish in user.profile.liked_dishes.all %}❤️{% else %}🤍{% endif %}
+                        </span>
+                    </a>
+                </div>
+                {% if not dish.is_sold_out and dish.remaining > 0 %}
+                <p style="font-size: 0.8rem; color: #e67e22; margin-top: 8px;">🍽️ {{ dish.remaining }} plate{{ dish.remaining|pluralize }} left</p>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <p>No premium dishes available currently.</p>
+        {% endfor %}
+    </div>
+    <div class="explore-premium-btn-container reveal">
+        <a href="{% url 'premium_dishes' %}" class="btn btn-primary">Explore All Premium Dishes</a>
+    </div>
+    </div>
+</section>
+
+<section id="how-it-works" class="how-it-works" style="background-color: #fff; padding: 100px 0;">
+    <div class="container">
+        <h2 class="section-title reveal" style="margin-bottom: 60px;">How It Works</h2>
+        <div class="steps-grid reveal"
+            style="display: flex; justify-content: space-between; gap: 40px; text-align: center;">
+
+            <div class="step-card" style="flex: 1; padding: 30px 20px;">
+                <div class="step-icon" style="font-size: 3rem; color: var(--primary); margin-bottom: 24px;">👨‍🍳
+                </div>
+                <h3 style="margin-bottom: 16px; font-size: 1.5rem; color: var(--text);">1. Find a Chef</h3>
+                <p style="color: #666; font-size: 1.1rem; line-height: 1.6;">Browse through our curated list of
+                    passionate local home chefs and discover their unique, authentic menus.</p>
+            </div>
+
+            <div class="step-card" style="flex: 1; padding: 30px 20px;">
+                <div class="step-icon" style="font-size: 3rem; color: var(--primary); margin-bottom: 24px;">🥘</div>
+                <h3 style="margin-bottom: 16px; font-size: 1.5rem; color: var(--text);">2. Reserve Your Plate</h3>
+                <p style="color: #666; font-size: 1.1rem; line-height: 1.6;">Select your favorite premium dishes for
+                    tomorrow's specials and secure your portion before they sell out.</p>
+            </div>
+
+            <div class="step-card" style="flex: 1; padding: 30px 20px;">
+                <div class="step-icon" style="font-size: 3rem; color: var(--primary); margin-bottom: 24px;">✨</div>
+                <h3 style="margin-bottom: 16px; font-size: 1.5rem; color: var(--text);">3. Enjoy the Warmth</h3>
+                <p style="color: #666; font-size: 1.1rem; line-height: 1.6;">Pick up your home-cooked meal, lovingly
+                    prepared just for you, and savor the authentic taste of tradition.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="story" class="story">
+    <div class="container reveal">
+        <div class="story-content">
+            <div class="story-image">
+                <img src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&q=80&w=1000"
+                    alt="Chef cooking at home">
+            </div>
+            <div class="story-text">
+                <h2>Meet the Hands Behind the Flavor</h2>
+                <p>At HomeFlavours, we believe that the best meals aren't made in commercial kitchens, but in the
+                    heart of a home. Our platform connects you with local home chefs who pour their heritage,
+                    passion, and heart into every dish they create. We're not just about food delivery; we're about
+                    preserving the stories and traditions that make every bite special.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="cta" class="cta-section"
+    style="background-color: var(--primary); color: var(--white); text-align: center; padding: 100px 20px;">
+    <div class="container reveal">
+        <h2 style="font-size: 2.5rem; margin-bottom: 24px;">Taste the Difference of Home Cooking</h2>
+        <p style="font-size: 1.2rem; max-width: 600px; margin: 0 auto 40px; opacity: 0.9;">Join the HomeFlavours
+            community today. Reserve authentic meals or share your culinary heritage with the world.</p>
+        <div class="hero-btns" style="justify-content: center;">
+            <a href="{% url 'explore_chefs' %}" class="btn"
+                style="background-color: var(--white); color: var(--primary);">Start Exploring</a>
+            <a href="{% url 'join' %}" class="btn btn-outline"
+                style="border-color: var(--white); color: var(--white);">Become a Chef</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,396 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ chef.name }}'s Kitchen | HomeFlavours{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chef-hero {
+        padding: 140px 0 60px;
+        background-color: var(--secondary);
+        position: relative;
+    }
+
+    .chef-profile-card {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        gap: 40px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .chef-photo-container {
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 5px solid var(--secondary);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .chef-photo-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .chef-info h1 {
+        font-family: var(--font-heading);
+        color: var(--primary);
+        font-size: 3rem;
+        margin-bottom: 5px;
+    }
+
+    .chef-badge {
+        display: inline-block;
+        background-color: var(--accent);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .chef-meta {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 20px;
+        color: #666;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .chef-bio {
+        font-size: 1.1rem;
+        line-height: 1.8;
+        color: var(--text);
+        margin-bottom: 30px;
+    }
+
+    .trusted-stats {
+        display: flex;
+        gap: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #eee;
+    }
+
+    .stat {
+        text-align: center;
+    }
+
+    .stat-val {
+        display: block;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary);
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: #777;
+    }
+
+    .gallery-section {
+        padding: 60px 0;
+    }
+
+    .section-title {
+        font-family: var(--font-heading);
+        font-size: 2.2rem;
+        margin-bottom: 40px;
+        text-align: center;
+    }
+
+    .kitchen-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-bottom: 60px;
+    }
+
+    .kitchen-img {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        border-radius: 12px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .dishes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 30px;
+    }
+
+    .dish-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease;
+        position: relative;
+    }
+
+    .dish-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .dish-image {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+    }
+
+    .dish-badges {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        display: flex;
+        gap: 8px;
+    }
+
+    .dish-badge {
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.9);
+        color: var(--text);
+    }
+
+    .badge-veg {
+        color: #2e7d32;
+    }
+
+    .badge-nonveg {
+        color: #c62828;
+    }
+
+    .dish-content {
+        padding: 20px;
+    }
+
+    .dish-title {
+        font-family: var(--font-heading);
+        font-size: 1.4rem;
+        margin-bottom: 8px;
+    }
+
+    .dish-desc {
+        color: #666;
+        font-size: 0.95rem;
+        margin-bottom: 15px;
+        line-height: 1.5;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .dish-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        color: #777;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px dashed #eee;
+    }
+
+    .dish-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .dish-price {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--primary);
+    }
+
+    .btn-add {
+        background-color: var(--accent);
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: opacity 0.3s;
+        text-decoration: none;
+    }
+
+    .btn-add:hover {
+        opacity: 0.9;
+    }
+
+    @media (max-width: 768px) {
+        .chef-profile-card {
+            grid-template-columns: 1fr;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .chef-photo-container {
+            width: 180px;
+            margin: 0 auto;
+        }
+
+        .chef-meta {
+            justify-content: center;
+        }
+
+        .trusted-stats {
+            justify-content: center;
+        }
+
+        .kitchen-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="chef-hero">
+    <div class="container">
+        <div class="chef-profile-card">
+            <div class="chef-photo-container">
+                {% if chef.photo %}
+                <img src="{{ chef.get_photo_url }}" alt="{{ chef.name }}"
+                    onerror='this.onerror=null; this.src="{% static "core/img/chef-placeholder.svg" %}";'>
+                {% else %}
+                <div
+                    style="width: 100%; height: 100%; background: #eee; display: flex; align-items: center; justify-content: center; font-size: 4rem;">
+                    👨‍🍳</div>
+                {% endif %}
+            </div>
+
+            <div class="chef-info">
+                <h1>{{ chef.name }}</h1>
+                <span class="chef-badge">Certified Home Chef</span>
+
+                <div class="chef-meta">
+                    <span class="meta-item">📍 {{ chef.location }}</span>
+                    <span class="meta-item">⭐ {{ chef.rating }} Rating</span>
+                    <span class="meta-item">🍳 {{ chef.cuisine }} Specialist</span>
+                </div>
+
+                <p class="chef-bio">{{ chef.bio }}</p>
+
+                <div class="trusted-stats">
+                    <div class="stat">
+                        <span class="stat-val">{{ chef.experience }} Yrs</span>
+                        <span class="stat-label">Experience</span>
+                    </div>
+                    {% if chef.fssai_license %}
+                    <div class="stat">
+                        <span class="stat-val">Verified</span>
+                        <span class="stat-label">FSSAI Registered</span>
+                    </div>
+                    {% endif %}
+                    <div class="stat">
+                        <span class="stat-val">{{ dishes|length }}</span>
+                        <span class="stat-label">Signature Dishes</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="gallery-section">
+    <div class="container">
+        {% if chef.kitchen_photo_1 or chef.kitchen_photo_2 %}
+        <h2 class="section-title">A Peek Into My Kitchen</h2>
+        <div class="kitchen-grid">
+            {% if chef.kitchen_photo_1 %}
+            <img src="{{ chef.get_kitchen_photo_1_url }}" alt="Kitchen View 1" class="kitchen-img"
+                onerror='this.onerror=null; this.src="{% static "core/img/dish-placeholder.svg" %}";'>
+            {% endif %}
+            {% if chef.kitchen_photo_2 %}
+            <img src="{{ chef.get_kitchen_photo_2_url }}" alt="Kitchen View 2" class="kitchen-img"
+                onerror='this.onerror=null; this.src="{% static "core/img/dish-placeholder.svg" %}";'>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <h2 class="section-title" style="margin-top: 60px;">Signature Menu</h2>
+
+        {% if dishes %}
+        <div class="dishes-grid">
+            {% for dish in dishes %}
+            <div class="dish-card">
+                <div class="dish-badges">
+                    {% if dish.dietary_preference == 'Veg' %}
+                    <span class="dish-badge badge-veg">Vegetarian</span>
+                    {% elif dish.dietary_preference == 'Non-Veg' %}
+                    <span class="dish-badge badge-nonveg">Non-Veg</span>
+                    {% else %}
+                    <span class="dish-badge badge-veg">Vegan</span>
+                    {% endif %}
+
+                    {% if dish.spice_level %}
+                    <span class="dish-badge">🌶️ {{ dish.spice_level }}</span>
+                    {% endif %}
+                </div>
+
+                {% if dish.image %}
+                <img src="{{ dish.get_image_url }}" alt="{{ dish.name }}" class="dish-image"
+                    onerror='this.onerror=null; this.src="{% static "core/img/dish-placeholder.svg" %}";'>
+                {% else %}
+                <div
+                    style="height: 220px; background: #f0f0f0; display: flex; align-items: center; justify-content: center;">
+                    🍲</div>
+                {% endif %}
+
+                <div class="dish-content">
+                    <h3 class="dish-title">{{ dish.name }}</h3>
+                    <p class="dish-desc">{{ dish.description }}</p>
+
+                    <div class="dish-meta">
+                        <span>🕒 {{ dish.preparation_time|default:"30 mins" }}</span>
+                        <span>🍽️ {{ dish.portion_size|default:"Serves 1" }}</span>
+                    </div>
+
+                    <div class="dish-footer">
+                        <div class="dish-price">₹{{ dish.price }}</div>
+                        {% if dish.is_sold_out or dish.remaining <= 0 %} <span style="color: #999; font-weight: 600;">🚫
+                            Sold Out</span>
+                            {% else %}
+                            <form method="POST" action="{% url 'add_to_cart' dish.id %}"
+                                style="display: flex; gap: 6px; align-items: center;">
+                                {% csrf_token %}
+                                <input type="number" name="quantity" value="1" min="1" max="{{ dish.remaining }}"
+                                    style="width: 55px; padding: 6px; border: 1px solid #ddd; border-radius: 8px; text-align: center;">
+                                <button type="submit" class="btn-add">Add to Cart</button>
+                            </form>
+                            {% endif %}
+                    </div>
+                    {% if not dish.is_sold_out and dish.remaining > 0 %}
+                    <p style="font-size: 0.8rem; color: #e67e22; margin-top: 6px;">🍽️ {{ dish.remaining }} plate{{ dish.remaining|pluralize }} left</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 40px; background: white; border-radius: 12px; color: #666;">
+            <h3>The menu is currently being perfected!</h3>
+            <p>Check back soon to see {{ chef.name }}'s latest creations.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="premium-section" style="padding-top: 120px;">
+    <div class="container">
+        <h2 class="section-title reveal">🛒 Your Cart</h2>
+
+        {% if not cart_items %}
+        <div class="empty-cart reveal" style="text-align: center; padding: 60px 0;">
+            <div style="font-size: 4rem; opacity: 0.5; margin-bottom: 20px;">🥘</div>
+            <h3 style="color: var(--text);">Your cart is feeling a bit light.</h3>
+            <p style="color: #666; margin-bottom: 30px;">Explore our signature premium dishes and treat yourself to
+                something special.</p>
+            <a href="{% url 'premium_dishes' %}" class="btn btn-primary">Explore Dishes</a>
+        </div>
+        {% else %}
+        <div class="cart-layout reveal" style="display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap;">
+
+            <div class="cart-items"
+                style="flex: 2; min-width: 300px; display: flex; flex-direction: column; gap: 20px;">
+                {% for item in cart_items %}
+                <div class="cart-item-card"
+                    style="display: flex; align-items: center; gap: 20px; background: white; padding: 20px; border-radius: 16px; box-shadow: var(--soft-shadow);">
+                    {% if item.dish.image %}
+                    <img src="{{ item.dish.get_image_url }}" alt="{{ item.dish.name }}"
+                        style="width: 100px; height: 100px; object-fit: cover; border-radius: 12px;"
+                        onerror='this.onerror=null; this.src="{% static "core/img/dish-placeholder.svg" %}";'>
+                    {% else %}
+                    <img src="{% static 'core/img/dish-placeholder.svg' %}" alt="{{ item.dish.name }}"
+                        style="width: 100px; height: 100px; object-fit: cover; border-radius: 12px; background: #eee;">
+                    {% endif %}
+                    <div class="cart-item-info" style="flex: 1;">
+                        <h4 style="margin-bottom: 5px; font-size: 1.2rem; color: var(--text);">{{ item.dish.name }}</h4>
+                        <p style="color: #666; font-size: 0.9rem; margin-bottom: 15px;">By Chef {{ item.dish.chef.name
+                            }}</p>
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <span style="font-weight: 600; color: var(--primary);">₹{{ item.dish.price }} x {{
+                                item.quantity }}</span>
+                            <span style="font-weight: bold; color: var(--text);">₹{{ item.dish.price }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="cart-summary"
+                style="flex: 1; min-width: 300px; background: white; padding: 30px; border-radius: 16px; box-shadow: var(--soft-shadow); position: sticky; top: 100px;">
+                <h3
+                    style="margin-bottom: 20px; color: var(--text); border-bottom: 1px solid #eee; padding-bottom: 15px;">
+                    Order Summary</h3>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 15px; color: #666;">
+                    <span>Subtotal</span>
+                    <span>₹{{ total }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 15px; color: #666;">
+                    <span>Delivery Fee</span>
+                    <span>₹50.00</span>
+                </div>
+                <div
+                    style="display: flex; justify-content: space-between; margin-top: 20px; padding-top: 20px; border-top: 2px dashed #eee; font-size: 1.2rem; font-weight: bold; color: var(--text);">
+                    <span>Total</span>
+                    <span>₹{{ total|add:50 }}</span>
+                </div>
+
+                <a href="{% url 'checkout' %}" class="btn btn-primary"
+                    style="width: 100%; text-align: center; margin-top: 30px; padding: 15px; font-size: 1.1rem;">Proceed
+                    to Checkout</a>
+                <p style="text-align: center; font-size: 0.8rem; color: #999; margin-top: 15px;">Secure checkout
+                    provided by dummy gateway.</p>
+            </div>
+
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,236 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="join-container">
+  <div class="join-header reveal">
+    <h1>Become a HomeFlavours Chef</h1>
+    <p>Share your passion for cooking and earn by serving authentic, home-cooked food to your community.</p>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="join-form reveal">
+    {% csrf_token %}
+
+    {% if form.errors %}
+    <div class="alert alert-error">
+      <p>Please correct the errors below to proceed.</p>
+    </div>
+    {% endif %}
+
+    <!-- Section 1: Basic Information -->
+    <div class="form-section">
+      <div class="section-badge">1</div>
+      <h3>Basic Information</h3>
+      <div class="form-grid">
+        <div class="form-group">{{ form.name.label_tag }}{{ form.name }}</div>
+        <div class="form-group">{{ form.email.label_tag }}{{ form.email }}</div>
+        <div class="form-group">{{ form.password.label_tag }}{{ form.password }}</div>
+        <div class="form-group">{{ form.phone.label_tag }}{{ form.phone }}</div>
+        <div class="form-group">{{ form.city.label_tag }}{{ form.city }}</div>
+        <div class="form-group">{{ form.locality.label_tag }}{{ form.locality }}</div>
+        <div class="form-group">{{ form.experience.label_tag }}{{ form.experience }}</div>
+        <div class="form-group">{{ form.profile_photo.label_tag }}{{ form.profile_photo }}</div>
+      </div>
+    </div>
+
+    <!-- Section 2: Professional Information -->
+    <div class="form-section">
+      <div class="section-badge">2</div>
+      <h3>Professional Information</h3>
+      <div class="form-grid">
+        <div class="form-group">{{ form.cuisine.label_tag }}{{ form.cuisine }}</div>
+        <div class="form-group">{{ form.speciality.label_tag }}{{ form.speciality }}</div>
+        <div class="form-group">{{ form.signature_dish.label_tag }}{{ form.signature_dish }}</div>
+        <div class="form-group full-width">{{ form.bio.label_tag }}{{ form.bio }}</div>
+      </div>
+    </div>
+
+    <!-- Section 3: Hygiene & Kitchen Details -->
+    <div class="form-section">
+      <div class="section-badge">3</div>
+      <h3>Hygiene & Kitchen Details</h3>
+      <p class="section-desc">We prioritize safety and cleanliness. This helps build trust with your customers.</p>
+      <div class="form-grid">
+        <div class="form-group checkbox-group">
+          {{ form.veg_non_veg_separated }}
+          <label for="{{ form.veg_non_veg_separated.id_for_label }}">Separate Veg/Non-Veg Utensils maintained?</label>
+        </div>
+        <div class="form-group checkbox-group">
+          {{ form.cleaning_checklist }}
+          <label for="{{ form.cleaning_checklist.id_for_label }}">Daily cleaning checklist followed?</label>
+        </div>
+        <div class="form-group">{{ form.water_source.label_tag }}{{ form.water_source }}</div>
+        <div class="form-group">{{ form.fssai_license.label_tag }}{{ form.fssai_license }}</div>
+        <div class="form-group">{{ form.kitchen_photo_1.label_tag }}{{ form.kitchen_photo_1 }}</div>
+        <div class="form-group">{{ form.kitchen_photo_2.label_tag }}{{ form.kitchen_photo_2 }}</div>
+      </div>
+    </div>
+
+    <!-- Section 4: Capacity Details -->
+    <div class="form-section">
+      <div class="section-badge">4</div>
+      <h3>Operation & Capacity</h3>
+      <div class="form-grid">
+        <div class="form-group">{{ form.max_orders_per_day.label_tag }}{{ form.max_orders_per_day }}</div>
+        <div class="form-group full-width">
+          <label>Available cooking time slots:</label>
+          <div class="slot-options">
+            {{ form.available_slots }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 5: Bank Details -->
+    <div class="form-section">
+      <div class="section-badge">5</div>
+      <h3>Payment Information (Optional)</h3>
+      <div class="form-grid">
+        <div class="form-group">{{ form.bank_account_name.label_tag }}{{ form.bank_account_name }}</div>
+        <div class="form-group">{{ form.upi_id.label_tag }}{{ form.upi_id }}</div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary submit-btn">Submit for Review</button>
+    </div>
+  </form>
+</div>
+
+<style>
+  .join-container {
+    padding: 120px 20px 60px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .join-header {
+    text-align: center;
+    margin-bottom: 50px;
+  }
+
+  .join-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    color: var(--text);
+    margin-bottom: 15px;
+  }
+
+  .join-header p {
+    color: #666;
+    font-size: 1.1rem;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .join-form {
+    background: #fff;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: var(--soft-shadow);
+  }
+
+  .form-section {
+    margin-bottom: 40px;
+    padding-bottom: 30px;
+    border-bottom: 1px solid #f0f0f0;
+    position: relative;
+  }
+
+  .form-section:last-child {
+    border-bottom: none;
+  }
+
+  .section-badge {
+    position: absolute;
+    left: -60px;
+    top: 0;
+    width: 35px;
+    height: 35px;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+  }
+
+  .form-section h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+
+  .section-desc {
+    font-size: 0.9rem;
+    color: #888;
+    margin-top: -15px;
+    margin-bottom: 20px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .form-group.full-width {
+    grid-column: 1 / -1;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #444;
+  }
+
+  .checkbox-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .checkbox-group label {
+    margin-bottom: 0;
+  }
+
+  .slot-options ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    gap: 20px;
+    margin-top: 10px;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 18px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+
+  .alert-error {
+    background: #fff5f5;
+    border-left: 4px solid #f56565;
+    padding: 15px;
+    margin-bottom: 30px;
+    color: #c53030;
+  }
+
+  @media (max-width: 768px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .section-badge {
+      position: static;
+      margin-bottom: 15px;
+    }
+  }
+</style>
+{% endblock %}

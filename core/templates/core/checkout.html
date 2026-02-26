@@ -1,0 +1,101 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="premium-section" style="padding-top: 120px; background: #fbfbfb; min-height: 80vh;">
+    <div class="container">
+        <h2 class="section-title reveal" style="text-align: left; margin-bottom: 40px;">💳 Secure Checkout</h2>
+
+        <div class="checkout-layout reveal" style="display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap;">
+
+            <div class="checkout-form"
+                style="flex: 2; min-width: 300px; background: white; padding: 40px; border-radius: 24px; box-shadow: var(--soft-shadow);">
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <h3 style="margin-bottom: 25px; color: var(--text); font-family: 'Playfair Display', serif;">1.
+                        Delivery Details</h3>
+                    <div class="form-group" style="margin-bottom: 30px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">Full Delivery
+                            Address</label>
+                        <textarea name="address" rows="3" class="form-control"
+                            placeholder="House/Flat No., Building Name&#10;Street Address&#10;Landmark" required
+                            style="width: 100%; border: 1px solid #ddd; padding: 15px; border-radius: 8px; font-family: 'Inter', sans-serif; resize: vertical;"></textarea>
+                    </div>
+
+                    <h3
+                        style="margin-bottom: 25px; color: var(--text); font-family: 'Playfair Display', serif; border-top: 1px solid #eee; padding-top: 30px;">
+                        2. Mock Payment</h3>
+                    <p
+                        style="color: #666; font-size: 0.95rem; margin-bottom: 20px; background: #fff3cd; color: #856404; padding: 15px; border-radius: 8px; border-left: 4px solid #ffeeba;">
+                        This is a simulated checkout. No real money will be deducted. Just click 'Pay Now' to complete
+                        your order.
+                    </p>
+
+                    <div style="display: flex; gap: 20px; margin-bottom: 20px;">
+                        <div class="form-group" style="flex: 1;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">Cardholder
+                                Name</label>
+                            <input type="text" class="form-control" value="Test User" readonly
+                                style="background: #f5f5f5; width: 100%; border: 1px solid #ddd; padding: 15px; border-radius: 8px;">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #444;">Card
+                                Number</label>
+                            <input type="text" class="form-control" value="•••• •••• •••• 1234" readonly
+                                style="background: #f5f5f5; width: 100%; border: 1px solid #ddd; padding: 15px; border-radius: 8px; font-family: monospace;">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary"
+                        style="width: 100%; padding: 18px; font-size: 1.2rem; margin-top: 20px; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                        🔒 Pay ₹{{ total|add:50 }} Now
+                    </button>
+                    <div style="text-align: center; margin-top: 15px;">
+                        <a href="{% url 'cart' %}"
+                            style="color: #666; text-decoration: underline; font-size: 0.95rem;">Return to Cart</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="order-summary-sidebar"
+                style="flex: 1; min-width: 300px; background: white; padding: 30px; border-radius: 24px; box-shadow: var(--soft-shadow); position: sticky; top: 100px;">
+                <h3
+                    style="margin-bottom: 20px; color: var(--text); border-bottom: 1px solid #eee; padding-bottom: 15px; font-family: 'Playfair Display', serif;">
+                    In Your Cart</h3>
+
+                <div class="mini-cart-items" style="margin-bottom: 25px;">
+                    {% for item in cart_items %}
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                        <div style="flex: 1; padding-right: 15px;">
+                            <span style="font-weight: 600; color: var(--text); display: block;">{{ item.dish.name }}</span>
+                            <span style="font-size: 0.85rem; color: #888;">Qty: {{ item.quantity }}</span>
+                        </div>
+                        <span style="font-weight: 600; color: var(--primary);">₹{% widthratio item.dish.price 1
+                            item.quantity %}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div
+                    style="display: flex; justify-content: space-between; margin-bottom: 10px; color: #666; font-size: 0.95rem;">
+                    <span>Subtotal</span>
+                    <span>₹{{ total }}</span>
+                </div>
+                <div
+                    style="display: flex; justify-content: space-between; margin-bottom: 15px; color: #666; font-size: 0.95rem;">
+                    <span>Delivery Fee</span>
+                    <span>₹50.00</span>
+                </div>
+                <div
+                    style="display: flex; justify-content: space-between; margin-top: 15px; padding-top: 15px; border-top: 2px dashed #eee; font-size: 1.2rem; font-weight: bold; color: var(--text);">
+                    <span>Total to Pay</span>
+                    <span>₹{{ total|add:50 }}</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

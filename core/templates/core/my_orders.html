@@ -1,0 +1,79 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="premium-section" style="padding-top: 120px; background: #fbfbfb; min-height: 80vh;">
+    <div class="container">
+        <h2 class="section-title reveal" style="text-align: left; margin-bottom: 40px;">📦 My Orders</h2>
+
+        {% if not orders %}
+        <div class="reveal" style="text-align: center; padding: 60px 0;">
+            <div style="font-size: 4rem; opacity: 0.5; margin-bottom: 20px;">🍽️</div>
+            <h3 style="color: var(--text);">No orders found.</h3>
+            <p style="color: #666; margin-bottom: 30px;">Time to discover some delicious home-cooked meals!</p>
+            <a href="{% url 'premium_dishes' %}" class="btn btn-primary">Order Now</a>
+        </div>
+        {% else %}
+        <div class="orders-grid reveal" style="display: grid; gap: 30px;">
+            {% for order in orders %}
+            <div class="order-card"
+                style="background: white; border-radius: 16px; box-shadow: var(--soft-shadow); overflow: hidden;">
+                <div
+                    style="background: #fdfdfd; padding: 20px 30px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                    <div>
+                        <p style="color: #888; font-size: 0.85rem; text-transform: uppercase;">Order Placed</p>
+                        <p style="font-weight: 600; color: var(--text);">{{ order.created_at|date:"M d, Y" }}</p>
+                    </div>
+                    <div>
+                        <p style="color: #888; font-size: 0.85rem; text-transform: uppercase;">Total</p>
+                        <p style="font-weight: 600; color: var(--text);">₹{{ order.total_amount }}</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <p style="color: #888; font-size: 0.85rem; text-transform: uppercase;">Tracking ID</p>
+                        <p style="font-weight: bold; color: var(--primary); font-family: monospace;">#{{
+                            order.tracking_id|truncatechars:12 }}</p>
+                    </div>
+                </div>
+
+                <div style="padding: 30px;">
+                    {% for item in order.items.all %}
+                    <div
+                        style="display: flex; gap: 20px; align-items: center; margin-bottom: 20px; border-bottom: {% if not forloop.last %}1px solid #eee{% else %}none{% endif %}; padding-bottom: {% if not forloop.last %}20px{% else %}0{% endif %};">
+                        {% if item.dish.image %}
+                        <img src="{{ item.dish.get_image_url }}" alt="{{ item.dish.name }}"
+                            style="width: 80px; height: 80px; object-fit: cover; border-radius: 12px;"
+                            onerror='this.onerror=null; this.src="{% static "core/img/dish-placeholder.svg" %}";'>
+                        {% else %}
+                        <div
+                            style="width: 80px; height: 80px; background: #eee; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+                            🍲</div>
+                        {% endif %}
+
+                        <div style="flex: 1;">
+                            <h4 style="font-size: 1.1rem; color: var(--text); margin-bottom: 5px;">{{ item.dish.name }}
+                            </h4>
+                            <p style="color: #666; font-size: 0.9rem;">Qty: {{ item.quantity }} &nbsp;|&nbsp; ₹{{
+                                item.price }}</p>
+                        </div>
+
+                        <div>
+                            {% if item.status == 'Pending' %}
+                            <span
+                                style="background: #fff3cd; color: #856404; padding: 8px 15px; border-radius: 30px; font-size: 0.85rem; font-weight: 600;">⏳
+                                Preparing</span>
+                            {% elif item.status == 'Delivered' %}
+                            <span
+                                style="background: #d4edda; color: #155724; padding: 8px 15px; border-radius: 30px; font-size: 0.85rem; font-weight: 600;">✅
+                                Delivered</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

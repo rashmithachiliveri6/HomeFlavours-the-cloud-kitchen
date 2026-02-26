@@ -1,0 +1,286 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-grid container">
+        <!-- Sidebar -->
+        <aside class="profile-sidebar reveal">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <img src="{% static 'core/img/chef-placeholder.svg' %}" alt="{{ user.username }}">
+                </div>
+                <h3>{{ user.username }}</h3>
+                <p class="user-email">{{ user.email }}</p>
+            </div>
+            <nav class="profile-nav">
+                <a href="#about" class="nav-item active">About Me</a>
+                <a href="#cart" class="nav-item">Order Cart ({{ global_cart_count|default:"0" }})</a>
+                <a href="#liked" class="nav-item">Liked Dishes ({{ liked_dishes.count }})</a>
+                <a href="{% url 'logout' %}" class="nav-item logout">Log Out</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="profile-main">
+            <!-- About Section -->
+            <section id="about" class="profile-section reveal">
+                <h2>About Me</h2>
+                <div class="profile-card">
+                    <p>{{ profile.about|default:"Tell us something about yourself..." }}</p>
+                    <button class="btn btn-outline" style="margin-top: 15px;">Edit Description</button>
+                </div>
+            </section>
+
+            <!-- Cart Section -->
+            <section id="cart" class="profile-section reveal">
+                <h2>My Order Cart</h2>
+                <div class="profile-card">
+                    {% if cart_items %}
+                    <div class="cart-list">
+                        {% for item in cart_items %}
+                        <div class="cart-row">
+                            <div class="cart-item-info">
+                                <h4>{{ item.dish.name }}</h4>
+                                <p>By {{ item.dish.chef.name }}</p>
+                            </div>
+                            <div class="cart-item-meta">
+                                <span class="cart-item-qty">Qty: {{ item.quantity }}</span>
+                                <span class="cart-item-price">₹{{ item.dish.price }}</span>
+                                <button class="btn-remove">&times;</button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="cart-total">
+                        <strong>Total: ₹{{ total_price|default:"0.00" }}</strong>
+                        <a href="{% url 'cart' %}" class="btn btn-primary">Proceed to Checkout</a>
+                    </div>
+                    {% else %}
+                    <p class="empty-state">Your cart is empty. <a href="{% url 'premium_dishes' %}">Browse dishes</a>
+                    </p>
+                    {% endif %}
+                </div>
+            </section>
+
+            <!-- Liked Section -->
+            <section id="liked" class="profile-section reveal">
+                <h2>Liked Dishes</h2>
+                <div class="liked-grid">
+                    {% for dish in liked_dishes %}
+                    <div class="liked-card">
+                        <img src="{{ dish.get_image_url }}" alt="{{ dish.name }}"
+                            onerror='this.onerror=null; this.src="{% static "core/img/dish-placeholder.svg" %}";'>
+                        <div class="liked-info">
+                            <h4>{{ dish.name }}</h4>
+                            <p>₹{{ dish.price }}</p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="empty-state">No liked dishes yet.</p>
+                    {% endfor %}
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<style>
+    .profile-container {
+        padding-top: 120px;
+        min-height: 100vh;
+        background-color: #f8f9fa;
+        padding-bottom: 60px;
+    }
+
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 40px;
+    }
+
+    .profile-sidebar {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        height: fit-content;
+    }
+
+    .profile-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        overflow: hidden;
+        margin: 0 auto 15px;
+        border: 3px solid var(--primary);
+    }
+
+    .profile-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .profile-header h3 {
+        color: var(--text);
+        margin: 0;
+    }
+
+    .user-email {
+        color: #666;
+        font-size: 0.85rem;
+        margin-top: 5px;
+    }
+
+    .profile-nav .nav-item {
+        display: block;
+        padding: 12px 15px;
+        color: #444;
+        text-decoration: none;
+        border-radius: 10px;
+        margin-bottom: 5px;
+        font-weight: 500;
+        transition: all 0.3s;
+    }
+
+    .profile-nav .nav-item:hover,
+    .profile-nav .nav-item.active {
+        background-color: #fff4e6;
+        color: var(--primary);
+    }
+
+    .profile-nav .nav-item.logout {
+        color: #dc3545;
+        margin-top: 20px;
+    }
+
+    .profile-nav .nav-item.logout:hover {
+        background-color: #fff5f5;
+    }
+
+    .profile-section {
+        margin-bottom: 40px;
+    }
+
+    .profile-section h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.8rem;
+        color: var(--text);
+        margin-bottom: 20px;
+    }
+
+    .profile-card {
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .cart-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .cart-item-info h4 {
+        margin: 0;
+        font-size: 1.1rem;
+    }
+
+    .cart-item-info p {
+        margin: 5px 0 0;
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .cart-item-meta {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .cart-item-price {
+        font-weight: 700;
+        color: var(--primary);
+    }
+
+    .btn-remove {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: #ccc;
+        cursor: pointer;
+        transition: color 0.3s;
+    }
+
+    .btn-remove:hover {
+        color: #dc3545;
+    }
+
+    .cart-total {
+        margin-top: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .cart-total strong {
+        font-size: 1.2rem;
+    }
+
+    .empty-state {
+        color: #666;
+        text-align: center;
+        padding: 20px 0;
+    }
+
+    .empty-state a {
+        color: var(--primary);
+        font-weight: 600;
+    }
+
+    .liked-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 20px;
+    }
+
+    .liked-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .liked-card img {
+        width: 100%;
+        height: 120px;
+        object-fit: cover;
+    }
+
+    .liked-info {
+        padding: 12px;
+    }
+
+    .liked-info h4 {
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    .liked-info p {
+        margin: 5px 0 0;
+        color: var(--primary);
+        font-weight: 700;
+    }
+</style>
+{% endblock %}

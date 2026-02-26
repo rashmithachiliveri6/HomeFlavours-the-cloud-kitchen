@@ -1,0 +1,69 @@
+Create premium dish cards.
+
+Each card should include:
+
+High-quality close-up food image
+
+Dish name
+
+Short emotional description
+
+Price
+
+Plates remaining indicator
+
+Reserve button
+
+If sold out:
+
+Show elegant “Sold Out” badge.
+
+Use real food photography images.
+Ensure images are optimized and consistent style.
+
+
+
+🎯 CHEF STORY SECTION PROMPT
+
+Create a storytelling section titled:
+“Meet the Hands Behind the Flavor.”
+
+Layout:
+
+Split screen
+
+Left: Large image of chef cooking at home
+
+Right: Emotional story paragraph
+
+Use authentic, non-commercial home cooking image.
+Focus on warmth and authenticity.
+Add subtle fade animation.
+
+
+nsure the entire website is fully responsive.
+
+On mobile:
+
+Hero text resizes properly
+
+Cards stack vertically
+
+Buttons are full-width
+
+Images scale proportionally
+
+Maintain premium design feel on small screens.
+
+Add micro-interactions:
+
+Smooth button hover animations
+
+Fade-in when scrolling
+
+Subtle loading animations
+
+Reservation success confirmation animation
+
+Do not overuse animations.
+Keep it elegant and minimal.
